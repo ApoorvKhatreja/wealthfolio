@@ -214,6 +214,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Lowercase image owner
+        # Image names must be lowercase; a fork's owner may not be.
+        run: echo "IMAGE_OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
       - name: Export Docker dependency layers
         # Builds only the deps stage: no Connect build args or secrets reach it.
         uses: docker/build-push-action@v5
@@ -223,9 +227,7 @@ jobs:
           target: deps
           outputs: type=cacheonly
           cache-from:
-            type=registry,ref=ghcr.io/${{ github.repository_owner
-            }}/wealthfolio-build-cache:deps-${{ matrix.arch }}
+            type=registry,ref=ghcr.io/${{ env.IMAGE_OWNER }}/wealthfolio-build-cache:deps-${{ matrix.arch }}
           cache-to:
-            type=registry,ref=ghcr.io/${{ github.repository_owner
-            }}/wealthfolio-build-cache:deps-${{ matrix.arch
+            type=registry,ref=ghcr.io/${{ env.IMAGE_OWNER }}/wealthfolio-build-cache:deps-${{ matrix.arch
             }},mode=max,image-manifest=true,oci-mediatypes=true
